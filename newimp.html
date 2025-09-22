@@ -1,0 +1,1399 @@
+<style>
+  :root {
+    --bg-primary: rgba(var(--bg2o), 0.6);
+    --bg-secondary: rgba(var(--bg2o), 0.4);
+    --error-color: #ff6b6b;
+    --text-muted: #878787;
+    --text-secondary: #545454;
+    --border-hover: #555;
+    --border-active: #777;
+    --radius-sm: 5px;
+    --radius-md: 10px;
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 15px;
+    --spacing-lg: 20px;
+    --spacing-xl: 40px;
+
+    /* Standardized font sizes */
+    --font-xs: 0.75rem;
+    --font-sm: 1rem;
+    --font-lg: 1.25rem;
+    --font-number-sm: 2rem;
+    --font-number-lg: 3rem;
+    --font-icon: 2.5rem;
+
+    /* Enable smooth details animation */
+    interpolate-size: allow-keywords;
+  }
+
+  #innerwrapper {
+    background: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  #tracker-container {
+    display: block;
+    visibility: visible;
+    min-height: 200px;
+  }
+
+  .tracker-header {
+    margin: 0 auto;
+    gap: var(--spacing-md);
+    font-family: Arial;
+    max-width: 1200px;
+  }
+
+  .threadFlex {
+    display: flex;
+    flex-wrap: wrap;
+    padding: var(--spacing-lg);
+  }
+
+  .threadActions.threadFlex {
+    padding: var(--spacing-xs) 0 0 0;
+    justify-content: flex-end;
+  }
+
+  .trackerLeft {
+    flex-basis: 100%;
+  }
+
+  .trackerStats {
+    flex-basis: 100%;
+    gap: var(--spacing-md);
+  }
+
+  .trackerSnapshot {
+    gap: var(--spacing-sm);
+  }
+
+  .trackerNumberBoxes {
+    flex-grow: 1;
+    gap: var(--spacing-sm);
+  }
+
+  .trackerNewOld {
+    flex-grow: 1;
+    flex-basis: 35%;
+    gap: var(--spacing-sm);
+    align-items: center;
+  }
+
+  .threadActions {
+    flex-basis: 100%;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 0;
+    transition: opacity 0.3s ease, padding 0.3s ease;
+  }
+
+  .threadActions.hideActions {
+    opacity: 0;
+    padding: 0;
+  }
+
+  .topicListBox {
+    flex-basis: 100%;
+    padding: 0;
+    margin: var(--spacing-sm) 0;
+  }
+
+  .topicListBox h8 {
+    flex-basis: 100%;
+  }
+
+  .panel {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+
+  .centered-box {
+    justify-content: center;
+    align-items: center;
+    min-width: 50px;
+  }
+
+  /* Shared transition effect */
+  .bigNumberBox,
+  .trackerSmallBox,
+  .characterThreads,
+  .threadLine,
+  .tracker-error,
+  .actButt {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Shared glass morphism styles */
+  .bigNumberBox,
+  .trackerSmallBox {
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .bigNumberBox {
+    flex-grow: 1;
+    flex-basis: 27%;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    text-align: center;
+  }
+
+  /* Shared hover effects */
+  .bigNumberBox:hover,
+  .trackerSmallBox:hover,
+  .characterThreads:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  .bigNumberBox:hover {
+    background: rgba(0, 0, 0, 0.07);
+  }
+
+  .newold {
+    flex-basis: 100%;
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+
+
+  .threadbox {
+    flex-basis: 400px;
+    min-width: 400px;
+    background: none;
+    flex-grow: 1;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+  .threadbox::details-content {
+    transition: content-visibility 0.5s allow-discrete, opacity 0.5s, block-size 0.5s;
+    opacity: 0;
+    block-size: 0;
+    overflow-y: clip;
+  }
+  .threadbox[open]::details-content {
+    opacity: 1;
+    block-size: auto;
+  }
+
+  .threadbox summary {
+    cursor: pointer;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    margin-bottom: 0;
+    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    list-style: none;
+    display: flex;
+    align-items: center;
+  }
+
+  @keyframes mushroom-shake-close {
+    0% { transform: scale(1.1) rotate(0deg); }
+    15% { transform: scale(1.05) rotate(-5deg); }
+    30% { transform: scale(1.05) rotate(5deg); }
+    45% { transform: scale(1.0) rotate(-3deg); }
+    60% { transform: scale(0.95) rotate(360deg); }
+    100% { transform: scale(0.9) rotate(360deg); }
+  }
+
+  @keyframes mushroom-shake-open {
+    0% { transform: scale(0.9) rotate(360deg); }
+    20% { transform: scale(0.95) rotate(355deg); }
+    40% { transform: scale(1.0) rotate(-5deg); }
+    60% { transform: scale(1.05) rotate(5deg); }
+    80% { transform: scale(1.1) rotate(-2deg); }
+    100% { transform: scale(1.1) rotate(0deg); }
+  }
+
+  .threadbox summary::before {
+    content: '🍄';
+    font-size: 0.9rem;
+    margin-right: var(--spacing-sm);
+    display: inline-block;
+    filter: grayscale(0) brightness(1);
+    transform: scale(1.1);
+    transition: filter 0.4s ease;
+  }
+
+  .threadbox[open] summary::before {
+    animation: mushroom-shake-open 0.6s ease-out forwards;
+    filter: grayscale(0) brightness(1);
+  }
+
+  .threadbox:not([open]) summary::before {
+    animation: mushroom-shake-close 0.5s ease-in-out forwards;
+    filter: grayscale(0.8) brightness(0.6);
+  }
+
+  .threadbox summary::marker {
+    display: none;
+  }
+
+  .threadbox summary:hover {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .threadbox ul {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    margin: 0;
+    padding: var(--spacing-sm);
+    list-style: none;
+    width: 100%;
+  }
+
+
+  .threadbox[open] summary {
+    border-bottom: none;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+
+
+  .characterThreads {
+    flex-basis: 100%;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.06));
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 15px;
+    margin-bottom: var(--spacing-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+
+  .characterThreads:hover {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.08));
+  }
+
+
+
+
+  .text-box {
+    text-transform: uppercase;
+    text-align: center;
+    font-size: var(--font-xs);
+  }
+
+  /* Shared backdrop blur effects */
+  .trackerSmallBox,
+  .threadLine {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .characterThreads {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .tracker-error {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .trackerSmallBox:hover {
+    background: rgba(0, 0, 0, 0.07);
+  }
+
+  .trackerSmallBoxNumber {
+    text-align: center;
+    padding-bottom: var(--spacing-sm);
+    font-size: var(--font-number-sm);
+  }
+
+  .bigNumberBoxNumber {
+    text-align: center;
+    padding-bottom: var(--spacing-sm);
+    font-size: var(--font-number-lg);
+  }
+
+
+  .trackerIntro {
+    flex-grow: 1;
+    padding: var(--spacing-md);
+  }
+
+
+  #bulkTracker {
+    margin: 0 auto;
+    gap: var(--spacing-md);
+    font-family: Arial;
+  }
+
+
+  .tracker-error {
+    text-align: center;
+    padding: var(--spacing-xl);
+    background: rgba(255, 100, 100, 0.1);
+    border: 1px solid rgba(255, 100, 100, 0.2);
+    border-radius: var(--radius-md);
+    margin: var(--spacing-lg) auto;
+    box-shadow: 0 8px 32px rgba(255, 0, 0, 0.1);
+  }
+
+  .tracker-error:hover {
+    background: rgba(255, 100, 100, 0.15);
+    border-color: rgba(255, 100, 100, 0.3);
+    transform: scale(1.02);
+    box-shadow: 0 12px 40px rgba(255, 0, 0, 0.15);
+  }
+
+  .tracker-error h3 {
+    color: var(--error-color);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .tracker-error button {
+    background-color: var(--bg-primary);
+    border: none;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-top: var(--spacing-md);
+  }
+
+
+  @keyframes dots {
+
+    0%,
+    20% {
+      content: "...";
+    }
+
+    40% {
+      content: "..";
+    }
+
+    60% {
+      content: ".";
+    }
+
+    80%,
+    100% {
+      content: "...";
+    }
+  }
+
+
+  .trackerLeft,
+  .trackerStats {
+    width: 100%;
+  }
+
+  #bulkTracker summary h3 {
+    display: inline-block;
+    padding: var(--spacing-md) 0;
+    margin: 0;
+  }
+
+  details summary::marker,
+  :is(::-webkit-details-marker) {
+    content: "+ ";
+    font-family: monospace;
+    font-weight: bold;
+    padding: var(--spacing-md) 0 var(--spacing-md) var(--spacing-md);
+    display: inline-block;
+    text-indent: 30px;
+  }
+
+  .trackerNumberBoxes {
+    flex-basis: 20%;
+    max-width: 700px;
+  }
+
+
+
+  .characterThreads h3,
+  .trackerNewOld h3 {
+    text-transform: uppercase;
+    font-size: var(--font-sm);
+  }
+
+  .characterThreads h2 {
+    margin: 0;
+  }
+
+  .trackerNewOld h3 {
+    margin-top: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .characterThreads a {
+    text-decoration: none;
+  }
+
+  .threadLine {
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-md);
+    margin: var(--spacing-xs) 0;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .threadLine:hover {
+    background: rgba(0, 0, 0, 0.09);
+    border-color: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  #innerwrapper a {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+  }
+
+  #innerwrapper a:hover {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 1);
+  }
+
+  h7 {
+    text-shadow: none !important;
+  }
+
+
+  .threadLine a {
+    font-size: var(--font-lg);
+  }
+
+  .threadLine a:hover {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .threadDetail {
+    flex-basis: 100%;
+    font-size: var(--font-sm);
+  }
+
+  .actButt {
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    margin: 0 var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-xs);
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .actButt:hover {
+    color: rgba(255, 255, 255, 0.9);
+    background: attr(data-hover-bg, rgba(255, 255, 255, 0.05));
+    border-color: attr(data-hover-border, rgba(255, 255, 255, 0.1));
+    transform: translateY(-1px);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .actButt:active {
+    transform: translateY(0);
+    background-color: var(--bg-primary);
+    border-color: var(--border-active);
+  }
+
+
+  .topicListBox {
+    height: 100%;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+  }
+
+  .postbylink {
+    font-size: var(--font-xs);
+    justify-content: flex-start;
+    gap: var(--spacing-md);
+    align-items: center;
+    letter-spacing: 1px;
+    margin: var(--spacing-xs) 0;
+    color: var(--text-muted);
+  }
+
+  .postbylink a {
+    color: var(--cl);
+    font-size: var(--font-xs);
+  }
+
+  .hideActions {
+    display: none;
+  }
+
+  .editActButt {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    padding: var(--spacing-md) 0;
+  }
+
+
+
+  .loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl);
+    text-align: center;
+  }
+
+  .spinner-icon {
+    font-size: var(--font-icon);
+    animation: spin 1s linear infinite;
+    margin-bottom: var(--spacing-md);
+    color: var(--cl);
+  }
+
+  .loading-text {
+    font-size: var(--font-lg);
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+<div id="tracker-container">
+  <div class="loading-spinner">
+    <div class="spinner-icon">⟳</div>
+    <div class="loading-text">Fetching your Tracker...</div>
+  </div>
+</div>
+<script>
+  const TRACKER_CONFIG = {
+    api: {
+      endpoint: "https://script.google.com/macros/s/AKfycbzNjcL4ZLpUol8NAsP285pCtVYD474dXH0v0Vvu_oVlpl2kOCGjwHPx0mzBqjZAkcdADw/exec"
+    },
+    forums: {
+      ignore: [1, 54, 34, 29, 5, 6, 8, 46, 9, 47, 49, 48, 55, 37, 39, 40, 2, 4, 74, 61, 58, 64, 63, 73, 72, 70, 66, 65, 57, 71, 56, 68, 56, 2],
+      ooc: [31, 30, 33, 32, 43, 44, 45],
+      comms: [50, 51, 42]
+    },
+    groups: {
+      ooc: [4, 6, 5]
+    },
+    fallbackAccounts: [187],
+    threadTypes: {
+      THREADS: "threads",
+      COMMS: "comms",
+      OOC: "ooc"
+    },
+    statuses: {
+      NEW: "New",
+      REPLIED: "Replied",
+      UNTAGGED: "Untagged",
+      COMPLETED: "Completed",
+      ARCHIVE: "Archive"
+    },
+    threadSections: {
+      threads: [
+        { status: "New", title: "New Replies" },
+        { status: "Untagged", title: "Untagged Topics" },
+        { status: "Replied", title: "Active Topics" },
+        { status: "Completed", title: "Completed Topics" }
+      ],
+      comms: [
+        { status: "New", title: "New Comms" },
+        { status: "Untagged", title: "Untagged Comms" },
+        { status: "Replied", title: "Active Comms" },
+        { status: "Completed", title: "Completed Comms" }
+      ],
+      ooc: [
+        { status: "New", title: "New OOC" },
+        { status: "Untagged", title: "Untagged OOC" },
+        { status: "Replied", title: "Current OOC" },
+        { status: "Completed", title: "Completed OOC" }
+      ]
+    },
+    defaults: {
+      viewMode: "replylist",
+      showCompleted: false
+    },
+
+    cssClasses: {
+      groupClass: (groupId) => `gc-${groupId}`,
+      actionButton: (action) => `actButt butt${action}`,
+      threadLine: "threadLine",
+      threadActions: "threadActions threadFlex hideActions",
+      characterThreads: "characterThreads",
+      topicListBox: "topicListBox",
+      threadbox: "threadbox",
+      editActButt: "editActButt",
+      actButt: "actButt",
+      hideActions: "hideActions",
+    },
+    urlTemplates: {
+      thread: (threadId, postId) => `index.php?showtopic=${threadId}&view=findpost&p=${postId}`,
+      user: (userId) => `index.php?showuser=${userId}`,
+      forum: (forumId) => `index.php?showforum=${forumId}`
+    },
+    text: {
+      buttons: {
+        editThreads: "Edit Threads",
+        actions: {
+          Skip: "Skip",
+          Close: "Close",
+          Open: "Open",
+          Archive: "Archive"
+        }
+      },
+      labels: {
+        threadDetail: (status) => {
+          if (status === "Replied") return "for";
+          if (status === "Completed" || status === "Archive") return "with";
+          return "by";
+        },
+        inForum: "in"
+      }
+    },
+    events: {
+      editState: {
+        hidden: "hidden"
+      }
+    }
+  };
+  const getParentAccountId = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const trackerParam = urlParams.get("tracker");
+    const userParam = urlParams.get("user");
+    const groupParam = urlParams.get("group");
+
+    if (trackerParam === "all") {
+      return "all";
+    }
+
+    if (groupParam) {
+      return `group_${groupParam}`;
+    }
+
+    if (userParam) {
+      return parseInt(userParam);
+    }
+
+    if (trackerParam === "mine" || !userParam) {
+      const subs = document.querySelector("[name=sub_id]");
+      const loggedInDiv = document.querySelector(".u-name span a");
+
+      const options = subs?.querySelectorAll("option");
+      if (options) {
+        for (const opt of options) {
+          if (opt.textContent.includes("(P)")) {
+            return parseInt(opt.value);
+          }
+        }
+      }
+
+      if (loggedInDiv) {
+        return parseInt(loggedInDiv.href.split("user=")[1]);
+      }
+
+      return TRACKER_CONFIG.fallbackAccounts[0];
+    }
+
+    return null;
+  };
+
+  const getUrlParameters = () => {
+    return {
+      trackerMode: new URLSearchParams(document.location.search).get("tracker"),
+      showChar: new URLSearchParams(document.location.search).get("char"),
+      viewMode: new URLSearchParams(document.location.search).get("view") || TRACKER_CONFIG.defaults.viewMode,
+      showCompleted: new URLSearchParams(document.location.search).get("expandComplete") || TRACKER_CONFIG.defaults.showCompleted
+    };
+  };
+
+  const prepareCompleteData = async () => {
+    const urlParams = getUrlParameters();
+
+    const parentAccountId = getParentAccountId();
+
+    const rawData = await getStoredThreadData(parentAccountId, urlParams);
+
+    let charList = [...Object.values(rawData.characters)];
+    charList.sort((a, b) => {
+      if (a.name.toUpperCase() < b.name.toUpperCase()) return -1;
+      if (a.name.toUpperCase() > b.name.toUpperCase()) return 1;
+      return 0;
+    });
+
+    const filteredChars = charList
+      .filter(char => char.name !== "TaggedCharName" && char.hasEntries)
+      .map(char => ({
+        ...char,
+        canEdit: char.canEdit, // Now determined server-side
+        characterThreadsClass: `${TRACKER_CONFIG.cssClasses.characterThreads} ${TRACKER_CONFIG.cssClasses.groupClass(char.gid)}`,
+        editActButtClass: TRACKER_CONFIG.cssClasses.editActButt,
+        actButtClass: TRACKER_CONFIG.cssClasses.actButt,
+        editStateHidden: TRACKER_CONFIG.events.editState.hidden,
+        editThreadsText: TRACKER_CONFIG.text.buttons.editThreads,
+        topicListBoxClass: TRACKER_CONFIG.cssClasses.topicListBox
+      }));
+
+    return {
+      meta: {
+        parentAccountId: parentAccountId,
+        trackerMode: urlParams.trackerMode,
+        showChar: urlParams.showChar,
+        viewMode: urlParams.viewMode,
+        showCompleted: urlParams.showCompleted
+      },
+      stats: rawData.stats,
+      characters: filteredChars
+    };
+  };
+  const setButtonsLoading = (baseId, loading = true) => {
+    const threadElement = findThreadElement(baseId);
+    if (threadElement) {
+      const threadActions = threadElement.querySelector('.threadActions');
+      if (threadActions) {
+        const buttons = threadActions.querySelectorAll('.actButt');
+        buttons.forEach(button => {
+          if (loading) {
+            button.classList.remove('clicked');
+            button.classList.add('loading');
+          } else {
+            button.classList.remove('loading', 'clicked');
+          }
+        });
+      }
+    }
+  };
+
+  const addImmediateClickFeedback = (baseId) => {
+    const threadElement = findThreadElement(baseId);
+    if (threadElement) {
+      const threadActions = threadElement.querySelector('.threadActions');
+      if (threadActions) {
+        const buttons = threadActions.querySelectorAll('.actButt');
+        buttons.forEach(button => {
+          button.classList.add('clicked');
+        });
+      }
+    }
+
+    return new Promise(resolve => setTimeout(resolve, 100));
+  };
+
+
+
+  const showErrorMessage = (message) => {
+    showToast(message, 'error', 5000);
+  };
+
+  const showSuccessMessage = (message) => {
+    showToast(message, 'success', 3000);
+  };
+
+  const findThreadElement = (baseId) => {
+    const threadLinks = document.querySelectorAll('a[href*="view=findpost"]');
+    for (const link of threadLinks) {
+      const href = link.getAttribute('href');
+      if (href && href.includes(`p=${baseId.split('_')[0]}`)) {
+        return link.closest('li');
+      }
+    }
+    return null;
+  };
+
+  const moveThreadToNewStatus = (baseId, newStatus) => {
+    console.log(`Moving thread ${baseId} to status: ${newStatus}`);
+
+    const threadElement = findThreadElement(baseId);
+    if (!threadElement) {
+      console.error(`Thread element not found for BaseID: ${baseId}`);
+      return false;
+    }
+
+    console.log('Found thread element:', threadElement);
+
+    const currentStatusSection = threadElement.closest('details');
+    console.log('Current status section:', currentStatusSection);
+
+    threadElement.remove();
+
+    if (currentStatusSection) {
+      const remainingThreads = currentStatusSection.querySelectorAll('li');
+      if (remainingThreads.length === 0) {
+        currentStatusSection.style.display = 'none';
+      }
+    }
+
+    const characterContainer = currentStatusSection ? currentStatusSection.closest('.characterThreads') : null;
+    if (!characterContainer) {
+      console.error('Character container not found');
+      return false;
+    }
+
+    console.log('Character container:', characterContainer);
+
+    const targetStatusSelector = `.${newStatus}_Replies`;
+    console.log('Looking for target selector:', targetStatusSelector);
+
+    let targetStatusSection = characterContainer.querySelector(targetStatusSelector);
+    console.log('Target status section found:', targetStatusSection);
+
+    if (!targetStatusSection) {
+      console.log(`Target status section ${newStatus} not found, reloading page`);
+      location.reload();
+      return true;
+    }
+
+    targetStatusSection.style.display = 'block';
+
+    const targetList = targetStatusSection.querySelector('ul');
+    if (targetList) {
+      targetList.appendChild(threadElement);
+      console.log('Successfully moved thread to new status section');
+    }
+
+    return true;
+  };
+
+  const updateThreadStatus = async (baseId, action, targetStatus, successMessage) => {
+    await addImmediateClickFeedback(baseId);
+    setButtonsLoading(baseId, true);
+
+    try {
+      const requestData = {
+        mode: action.toLowerCase(),
+        data: baseId
+      };
+
+      await fetch(TRACKER_CONFIG.api.endpoint, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(requestData),
+        headers: { "Content-Type": "application/json" }
+      });
+
+      if (!moveThreadToNewStatus(baseId, targetStatus)) {
+        location.reload();
+      }
+    } catch (error) {
+      setButtonsLoading(baseId, false);
+      console.error(`${action} error:`, error);
+    }
+  };
+
+  const doSkip = async (baseId) => {
+    await updateThreadStatus(baseId, "Skip", "Replied", "Thread skipped successfully");
+  };
+
+  const doOpen = async (baseId) => {
+    await updateThreadStatus(baseId, "Open", "New", "Thread opened successfully");
+  };
+
+  const doClose = async (baseId) => {
+    await updateThreadStatus(baseId, "Close", "Completed", "Thread completed successfully");
+  };
+
+  const doArchive = async (baseId) => {
+    await updateThreadStatus(baseId, "Archive", "Archive", "Thread archived successfully");
+  };
+
+  const getStoredThreadData = async (parentAccountId = null, urlParams = null) => {
+    const finalParentAccountId = parentAccountId || getParentAccountId();
+
+    const currentUrlParams = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams();
+
+    if (finalParentAccountId !== "all" && !String(finalParentAccountId).startsWith("group_")) {
+      params.set("parent_id", String(finalParentAccountId));
+    }
+
+    for (const [key, value] of currentUrlParams) {
+      if (key !== 'act' && key !== 'pid') {
+        params.set(key, value);
+      }
+    }
+
+    if (!params.has('view')) params.set('view', 'replylist');
+    if (!params.has('expandComplete')) params.set('expandComplete', 'false');
+
+    const url = `${TRACKER_CONFIG.api.endpoint}?${params}`;
+    console.log("Fetching pre-processed data for parent account:", finalParentAccountId);
+
+    const response = await fetch(url);
+    const serverData = await response.json();
+    console.log("Pre-processed Apps Script Response:", serverData);
+
+    const pageUrlParams = new URLSearchParams(window.location.search);
+    const isReplyList = pageUrlParams.get('view') === 'replylist';
+
+    const processedCharacters = serverData.data.characters.map(char => {
+      const hasNewThreads = isReplyList ?
+        (char.threadTypes.threads?.statusGroups?.New?.entries?.length > 0) :
+        char.threadTypes.threads?.visible;
+      const hasNewComms = isReplyList ?
+        (char.threadTypes.comms?.statusGroups?.New?.entries?.length > 0) :
+        char.threadTypes.comms?.visible;
+      const hasNewOoc = isReplyList ?
+        (char.threadTypes.ooc?.statusGroups?.New?.entries?.length > 0) :
+        char.threadTypes.ooc?.visible;
+
+      const hasArchivedThreads = char.threadTypes.threads?.statusGroups?.Archive?.entries?.length > 0;
+      const hasArchivedComms = char.threadTypes.comms?.statusGroups?.Archive?.entries?.length > 0;
+      const hasArchivedOoc = char.threadTypes.ooc?.statusGroups?.Archive?.entries?.length > 0;
+
+      const showThreads = hasNewThreads || hasArchivedThreads;
+      const showComms = hasNewComms || hasArchivedComms;
+      const showOoc = hasNewOoc || hasArchivedOoc;
+
+      if (!showThreads && !showComms && !showOoc) {
+        return null;
+      }
+
+      const processedChar = {
+        ...char,
+        threadsHTML: showThreads ? convertThreadTypeToHTML(char.threadTypes.threads, isReplyList) : { statusGroups: {}, visible: false },
+        commsHTML: showComms ? convertThreadTypeToHTML(char.threadTypes.comms, isReplyList) : { statusGroups: {}, visible: false },
+        oocHTML: showOoc ? convertThreadTypeToHTML(char.threadTypes.ooc, isReplyList) : { statusGroups: {}, visible: false },
+        characterThreadsClass: `${TRACKER_CONFIG.cssClasses.characterThreads} ${TRACKER_CONFIG.cssClasses.groupClass(char.gid)}`,
+        editActButtClass: TRACKER_CONFIG.cssClasses.editActButt,
+        actButtClass: TRACKER_CONFIG.cssClasses.actButt,
+        editStateHidden: TRACKER_CONFIG.events.editState.hidden,
+        editThreadsText: TRACKER_CONFIG.text.buttons.editThreads,
+        topicListBoxClass: TRACKER_CONFIG.cssClasses.topicListBox
+      };
+
+      delete processedChar.threadTypes;
+      return processedChar;
+    }).filter(char => char !== null);
+
+    const statsWithHTML = {
+      ...serverData.data.stats,
+      newestOldestHTML: buildNewestOldestHTML(serverData.data.stats)
+    };
+
+    console.log('Server processing complete:', {
+      characters: processedCharacters.length,
+      stats: statsWithHTML
+    });
+
+    return {
+      characters: processedCharacters,
+      stats: statsWithHTML
+    };
+  };
+
+
+  const convertThreadTypeToHTML = (threadTypeData, isReplyList = false) => {
+    if (!threadTypeData || !threadTypeData.statusGroups) {
+      return { statusGroups: {}, visible: false };
+    }
+
+    const htmlStatusGroups = {};
+    Object.entries(threadTypeData.statusGroups).forEach(([status, statusData]) => {
+      if (isReplyList && status !== 'New') {
+        return;
+      }
+
+      const fragments = statusData.entries.map(entry => buildThreadHTML(
+        entry,
+        entry.availableActions,
+        entry.canEdit || false,
+        entry.Status || 'New'
+      ));
+
+      htmlStatusGroups[status] = {
+        fragments: fragments,
+        isOpen: statusData.isOpen,
+        title: statusData.title,
+        threadboxClass: `${TRACKER_CONFIG.cssClasses.threadbox} ${status}_Replies`
+      };
+    });
+
+    return {
+      statusGroups: htmlStatusGroups,
+      visible: Object.keys(htmlStatusGroups).length > 0
+    };
+  };
+
+  const buildNewestOldestHTML = (stats) => {
+    const sections = [];
+
+    if (stats.newestWaitingThread) {
+      const thread = stats.newestWaitingThread;
+      const groupClass = `gc-${thread.PostByGroup || 1}`;
+      const threadDetailPreposition = TRACKER_CONFIG.text.labels.threadDetail(thread.Status || 'New');
+
+      sections.push(`
+            <h3>Newest Thread</h3>
+            <div class="newold threadLine threadFlex ${groupClass}" id="threads-newestWaiting">
+                <a href="index.php?showtopic=${thread.ThreadID}&view=findpost&p=${thread.PostID}">
+                    <h7>${thread.threadData.ThreadName}</h7>
+                </a>
+                <div class="threadDetail ${groupClass} postbylink">
+                    ${threadDetailPreposition} <a href="index.php?showuser=${thread.PostByID}">${thread.PostByName.toLowerCase()}</a>
+                    in <a href="index.php?showforum=${thread.ForumID}">${thread.ForumName.toLowerCase()}</a>
+                </div>
+            </div>
+        `);
+    }
+
+    if (stats.oldestWaitingThread) {
+      const thread = stats.oldestWaitingThread;
+      const groupClass = `gc-${thread.PostByGroup || 1}`;
+      const threadDetailPreposition = TRACKER_CONFIG.text.labels.threadDetail(thread.Status || 'New');
+
+      sections.push(`
+            <h3>Oldest Thread</h3>
+            <div class="newold threadLine threadFlex ${groupClass}" id="threads-oldestWaiting">
+                <a href="index.php?showtopic=${thread.ThreadID}&view=findpost&p=${thread.PostID}">
+                    <h7>${thread.threadData.ThreadName}</h7>
+                </a>
+                <div class="threadDetail ${groupClass} postbylink">
+                    ${threadDetailPreposition} <a href="index.php?showuser=${thread.PostByID}">${thread.PostByName.toLowerCase()}</a>
+                    in <a href="index.php?showforum=${thread.ForumID}">${thread.ForumName.toLowerCase()}</a>
+                </div>
+            </div>
+        `);
+    }
+
+    if (stats.newestWaitingComm) {
+      const comm = stats.newestWaitingComm;
+      const groupClass = `gc-${comm.PostByGroup || 1}`;
+      const threadDetailPreposition = TRACKER_CONFIG.text.labels.threadDetail(comm.Status || 'New');
+
+      sections.push(`
+            <h3>Newest Comm</h3>
+            <div class="newold threadLine threadFlex ${groupClass}" id="comms-newestWaiting">
+                <a href="index.php?showtopic=${comm.ThreadID}&view=findpost&p=${comm.PostID}">
+                    <h7>${comm.threadData.ThreadName}</h7>
+                </a>
+                <div class="threadDetail ${groupClass} postbylink">
+                    ${threadDetailPreposition} <a href="index.php?showuser=${comm.PostByID}">${comm.PostByName.toLowerCase()}</a>
+                    in <a href="index.php?showforum=${comm.ForumID}">${comm.ForumName.toLowerCase()}</a>
+                </div>
+            </div>
+        `);
+    }
+
+    if (stats.oldestWaitingComm) {
+      const comm = stats.oldestWaitingComm;
+      const groupClass = `gc-${comm.PostByGroup || 1}`;
+      const threadDetailPreposition = TRACKER_CONFIG.text.labels.threadDetail(comm.Status || 'New');
+
+      sections.push(`
+            <h3>Oldest Comm</h3>
+            <div class="newold threadLine threadFlex ${groupClass}" id="comms-oldestWaiting">
+                <a href="index.php?showtopic=${comm.ThreadID}&view=findpost&p=${comm.PostID}">
+                    <h7>${comm.threadData.ThreadName}</h7>
+                </a>
+                <div class="threadDetail ${groupClass} postbylink">
+                    ${threadDetailPreposition} <a href="index.php?showuser=${comm.PostByID}">${comm.PostByName.toLowerCase()}</a>
+                    in <a href="index.php?showforum=${comm.ForumID}">${comm.ForumName.toLowerCase()}</a>
+                </div>
+            </div>
+        `);
+    }
+
+    return sections.join('');
+  };
+
+  const buildActionButton = (action, baseId, isVisible) => {
+    if (!isVisible) return '';
+
+    // Map actions to their hover colors for attr() function
+    const hoverColors = {
+        Skip: { bg: 'rgba(59, 130, 246, 0.3)', border: '#3b82f6' },
+        Close: { bg: 'rgba(34, 197, 94, 0.3)', border: '#22c55e' },
+        Open: { bg: 'rgba(251, 146, 60, 0.3)', border: '#fb923c' },
+        Archive: { bg: 'rgba(156, 163, 175, 0.3)', border: '#9ca3af' }
+    };
+
+    const colors = hoverColors[action] || { bg: 'var(--bg-primary)', border: 'var(--border-hover)' };
+
+    return `<div class="${TRACKER_CONFIG.cssClasses.actionButton(action)}"
+                 data-hover-bg="${colors.bg}"
+                 data-hover-border="${colors.border}"
+                 onclick="do${action}('${baseId}')">${TRACKER_CONFIG.text.buttons.actions[action]}</div>`;
+};
+
+
+  const buildThreadHTML = (entry, actions, canEdit, status) => {
+    const threadDetailPreposition = TRACKER_CONFIG.text.labels.threadDetail(status);
+    const groupClass = TRACKER_CONFIG.cssClasses.groupClass(entry.PostByData.GroupID);
+    const threadUrl = TRACKER_CONFIG.urlTemplates.thread(entry.ThreadID, entry.PostID);
+    const userUrl = TRACKER_CONFIG.urlTemplates.user(entry.PostByData.AccountID);
+    const forumUrl = TRACKER_CONFIG.urlTemplates.forum(entry.threadData.ForumID);
+
+    let actionButtonsHTML = '';
+    if (canEdit) {
+      const buttons = [];
+      if (actions && actions.Skip) buttons.push(buildActionButton('Skip', entry.BaseID, true));
+      if (actions && actions.Close) buttons.push(buildActionButton('Close', entry.BaseID, true));
+      if (actions && actions.Open) buttons.push(buildActionButton('Open', entry.BaseID, true));
+      if (actions && actions.Archive) buttons.push(buildActionButton('Archive', entry.BaseID, true));
+
+      if (buttons.length > 0) {
+        actionButtonsHTML = `<div class="${TRACKER_CONFIG.cssClasses.threadActions} threadFlex">${buttons.join('')}</div>`;
+      }
+    }
+
+    return `
+        <li>
+            <div class="${TRACKER_CONFIG.cssClasses.threadLine} threadFlex ${groupClass}">
+                <a href="${threadUrl}">
+                    <h7>${entry.threadData.ThreadName}</h7>
+                </a>
+                <div class="threadDetail ${groupClass} postbylink">
+                    ${threadDetailPreposition}
+                    <a href="${userUrl}">${entry.PostByData.AccountName.toLowerCase()}</a>
+                    ${TRACKER_CONFIG.text.labels.inForum}
+                    <a href="${forumUrl}">${entry.threadData.ForumName.toLowerCase()}</a>
+                </div>
+                ${actionButtonsHTML}
+            </div>
+        </li>
+    `;
+  };
+
+  const templates = {
+    tracker: (data) => `
+        <div id="trackerStats">
+            ${templates.statsSection(data.stats, data.meta?.trackerMode)}
+        </div>
+        <div id="bulkTracker" class="threadFlex">
+            ${templates.charactersSection(data.characters, data.meta?.showCompleted)}
+        </div>
+    `,
+
+
+    statsSection: (stats, trackerMode) => `
+        <div class="trackerLeft threadFlex">
+            <div class="trackerIntro"></div>
+            <div class="trackerSnapshot threadFlex">
+                <div class="trackerSmallBox centered-box panel">
+                    <div class="trackerSmallBoxNumber" id="char_count_total">${stats.chars}</div>
+                    <div class="text-box">Chars</div>
+                </div>
+                <div class="trackerSmallBox centered-box panel">
+                    <div class="trackerSmallBoxNumber" id="thread_count_total">${stats.threads}</div>
+                    <div class="text-box">Threads</div>
+                </div>
+                <div class="trackerSmallBox centered-box panel">
+                    <div class="trackerSmallBoxNumber" id="comms_count_total">${stats.comms}</div>
+                    <div class="text-box">Comms</div>
+                </div>
+                <div class="trackerSmallBox centered-box panel">
+                    <div class="trackerSmallBoxNumber" id="ooc_count_total">${stats.ooc}</div>
+                    <div class="text-box">OOC</div>
+                </div>
+            </div>
+        </div>
+
+        ${trackerMode === 'mine' ? `<div class="trackerStats threadFlex">
+            <div class="trackerNumberBoxes threadFlex">
+                ${stats.waitingThreads > 0 ? `<div class="bigNumberBox centered-box panel"><div class="bigNumberBoxNumber" id="big_waiting_threads">${stats.waitingThreads}</div><div class="text-box">Waiting Threads</div></div>` : ''}
+                ${stats.activeThreads > 0 ? `<div class="bigNumberBox centered-box panel"><div class="bigNumberBoxNumber" id="big_active_threads">${stats.activeThreads}</div><div class="text-box">Active Threads</div></div>` : ''}
+                ${stats.untaggedThreads > 0 ? `<div class="bigNumberBox centered-box panel"><div class="bigNumberBoxNumber" id="big_untagged_threads">${stats.untaggedThreads}</div><div class="text-box">Untagged Threads</div></div>` : ''}
+                ${stats.waitingComms > 0 ? `<div class="bigNumberBox centered-box panel"><div class="bigNumberBoxNumber" id="big_waiting_comms">${stats.waitingComms}</div><div class="text-box">Waiting Comms</div></div>` : ''}
+                ${stats.activeComms > 0 ? `<div class="bigNumberBox centered-box panel"><div class="bigNumberBoxNumber" id="big_active_comms">${stats.activeComms}</div><div class="text-box">Active Comms</div></div>` : ''}
+                ${stats.untaggedComms > 0 ? `<div class="bigNumberBox centered-box panel"><div class="bigNumberBoxNumber" id="big_untagged_comms">${stats.untaggedComms}</div><div class="text-box">Untagged Comms</div></div>` : ''}
+            </div>
+            <div class="trackerNewOld threadFlex">
+                ${stats.newestOldestHTML || ''}
+            </div>
+        </div>` : ''}
+    `,
+    charactersSection: (characters, showCompleted = false) => {
+      if (!characters.length) {
+        return '<div style="text-align: center; color: #6c757d; margin-top: var(--spacing-md);">No threads found for your characters.</div>';
+      }
+      return characters.map(char => templates.character(char, showCompleted)).join('');
+    },
+
+    character: (char, showCompleted = false) => `
+        <div class="${char.characterThreadsClass}">
+            <h2><a href="index.php?showuser=${char.id}">${char.name}</a></h2>
+            <div class="threadFlex">
+                ${char.canEdit ? `
+                    <div class="${char.editActButtClass}">
+                        <div class="${char.actButtClass}" data-edit-state="${char.editStateHidden}" data-hover-bg="var(--bg-primary)" data-hover-border="var(--border-hover)" onclick="doEdits(event)">${char.editThreadsText}</div>
+                        <div class="${char.actButtClass} hideActions" data-archived-state="hidden" data-hover-bg="var(--bg-primary)" data-hover-border="var(--border-hover)" onclick="toggleArchived(event)">Show Archived</div>
+                    </div>
+                ` : ''}
+                ${templates.threadSections(char, showCompleted)}
+            </div>
+        </div>
+    `,
+    threadSections: (char, showCompleted = false) => {
+      const sections = [];
+
+      if (char.threadsHTML.visible) {
+        sections.push(`<div class="${char.topicListBoxClass} threadFlex"><h8>Threads</h8>${templates.statusBoxes(char.threadsHTML)}</div>`);
+      }
+
+      if (char.commsHTML.visible) {
+        sections.push(`<div class="${char.topicListBoxClass} threadFlex"><h8>Comms</h8>${templates.statusBoxes(char.commsHTML)}</div>`);
+      }
+
+      if (char.oocHTML.visible) {
+        sections.push(`<div class="${char.topicListBoxClass} threadFlex"><h8>OOC</h8>${templates.statusBoxes(char.oocHTML)}</div>`);
+      }
+
+      return sections.join('');
+    },
+    statusBoxes: (htmlData) => {
+      const statusGroups = htmlData.statusGroups;
+
+      const statusOrder = ['New', 'Replied', 'Completed', 'Archive'];
+
+      return statusOrder
+        .filter(status => statusGroups[status])
+        .map(status => {
+          const statusBox = templates.statusBox(statusGroups[status], status);
+          return statusBox;
+        })
+        .join('');
+    },
+
+    statusBox: (statusData, status) => {
+      const style = status === 'Archive' ? ' style="display: none;"' : '';
+      return `
+            <details class="${statusData.threadboxClass} panel" ${statusData.isOpen ? 'open' : ''}${style}>
+                <summary><h3>${statusData.title}</h3></summary>
+                <ul>
+                    ${statusData.fragments.join('')}
+                </ul>
+            </details>
+        `;
+    }
+  };
+
+  const buildTrackerPage = async () => {
+    try {
+      const completeData = await prepareCompleteData();
+
+      await renderProgressively(completeData);
+
+    } catch (error) {
+      console.error('Error building tracker page:', error);
+      throw error;
+    }
+  };
+
+  const renderProgressively = async (completeData) => {
+    const trackerContainer = document.querySelector('#tracker-container');
+    if (!trackerContainer) return;
+
+    // Render complete tracker
+    trackerContainer.innerHTML = templates.tracker(completeData);
+  };
+
+
+  const doEdits = (e) => {
+    if (e.target.dataset.editState == "hidden") {
+      e.target.setAttribute("data-edit-state", "showing");
+      e.target.innerHTML = "Hide Buttons";
+      const acts = e.target.parentNode.parentNode.querySelectorAll(
+        ".threadActions"
+      );
+      for (const act of acts) {
+        act.classList.remove("hideActions");
+      }
+      // Show the "Show Archived" button
+      const archivedButton = e.target.parentNode.querySelector('[data-archived-state]');
+      if (archivedButton) {
+        archivedButton.classList.remove("hideActions");
+      }
+    } else {
+      e.target.setAttribute("data-edit-state", "hidden");
+      e.target.innerHTML = "Edit Threads";
+      const acts = e.target.parentNode.parentNode.querySelectorAll(
+        ".threadActions"
+      );
+      for (const act of acts) {
+        act.classList.add("hideActions");
+      }
+      // Hide the "Show Archived" button and reset archived view
+      const archivedButton = e.target.parentNode.querySelector('[data-archived-state]');
+      if (archivedButton) {
+        archivedButton.classList.add("hideActions");
+        archivedButton.setAttribute("data-archived-state", "hidden");
+        archivedButton.innerHTML = "Show Archived";
+        // Hide archived sections
+        const archivedSections = e.target.parentNode.parentNode.querySelectorAll('.Archive_Replies');
+        for (const section of archivedSections) {
+          section.style.display = 'none';
+        }
+      }
+    }
+  };
+
+  const toggleArchived = (e) => {
+    if (e.target.dataset.archivedState == "hidden") {
+      e.target.setAttribute("data-archived-state", "showing");
+      e.target.innerHTML = "Hide Archived";
+      // Show archived sections
+      const archivedSections = e.target.parentNode.parentNode.querySelectorAll('.Archive_Replies');
+      for (const section of archivedSections) {
+        section.style.display = 'block';
+      }
+    } else {
+      e.target.setAttribute("data-archived-state", "hidden");
+      e.target.innerHTML = "Show Archived";
+      // Hide archived sections
+      const archivedSections = e.target.parentNode.parentNode.querySelectorAll('.Archive_Replies');
+      for (const section of archivedSections) {
+        section.style.display = 'none';
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeTracker);
+  } else {
+    initializeTracker();
+  }
+
+  async function initializeTracker() {
+    showLoadingSkeleton();
+
+    try {
+      await buildTrackerPage();
+    } catch (error) {
+      showErrorState(error);
+    }
+  }
+
+  function showLoadingSkeleton() {
+    const trackerContainer = document.querySelector('#tracker-container');
+    if (trackerContainer) {
+      trackerContainer.innerHTML = `
+            <div class="loading-spinner">
+                <div class="spinner-icon">⟳</div>
+                <div class="loading-text">Fetching your Tracker...</div>
+            </div>
+        `;
+    }
+  }
+
+  function showErrorState(error) {
+    const trackerContainer = document.querySelector('#tracker-container');
+    if (trackerContainer) {
+      trackerContainer.innerHTML = `
+            <div class="tracker-error">
+                <h3>Unable to load tracker</h3>
+                <p>Please refresh the page to try again.</p>
+                <button onclick="location.reload()">Refresh</button>
+            </div>
+        `;
+    }
+    console.error('Tracker loading error:', error);
+  }
+</script>

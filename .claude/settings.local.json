@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_console_messages",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_wait_for",
+      "mcp__playwright__browser_evaluate",
+      "Bash(grep:*)",
+      "Bash(expr:*)",
+      "Bash(for i in {152..351})",
+      "Bash(do echo:*)",
+      "Bash(done)",
+      "Bash(chmod:*)",
+      "Bash(./open_urls.sh)",
+      "Bash(\"/c/Program Files/Google/Chrome/Application/chrome.exe\" --version)",
+      "mcp__playwright__browser_click",
+      "WebFetch(domain:after.jcink.net)",
+      "WebFetch(domain:css-tricks.com)",
+      "WebFetch(domain:codepen.io)",
+      "WebFetch(domain:www.joshwcomeau.com)",
+      "WebFetch(domain:developer.chrome.com)",
+      "WebFetch(domain:www.builder.io)",
+      "WebFetch(domain:nerdy.dev)",
+      "WebFetch(domain:stackoverflow.com)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "shadcn",
+    "playwright"
+  ]
+}
